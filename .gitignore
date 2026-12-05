@@ -1,2 +1,7 @@
 archive-stagione-2026.md
+.env
+.env.*
+firebase-adminsdk*.json
+serviceAccountKey.json
+supabase/.env
 .directory

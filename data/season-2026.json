@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "season": {
+    "id": "pfl-2026",
+    "name": "Pomarance Football League 2026",
+    "status": "archived"
+  },
+  "teams": [
+    {
+      "id": "pomarance-fc",
+      "name": "Pomarance FC",
+      "color": "#f59e0b",
+      "logo": "assets/squadra1.jpg"
+    },
+    {
+      "id": "btd-king-league",
+      "name": "BTD King League",
+      "color": "#3b82f6",
+      "logo": "assets/squadra2.jpg"
+    },
+    {
+      "id": "fc-invictus",
+      "name": "FC Invictus",
+      "color": "#ef4444",
+      "logo": "assets/squadra3.jpg"
+    },
+    {
+      "id": "giaguar-king",
+      "name": "Giaguar King",
+      "color": "#10b981",
+      "logo": "assets/squadra4.jpeg"
+    }
+  ],
+  "players": [
+    { "id": "chiti", "name": "Chiti", "teamId": "pomarance-fc", "goals": 13, "assists": 9, "yellowCards": 0, "redCards": 0 },
+    { "id": "fignani", "name": "Fignani", "teamId": "pomarance-fc", "goals": 10, "assists": 7, "yellowCards": 0, "redCards": 0 },
+    { "id": "dondoli", "name": "Dondoli", "teamId": "pomarance-fc", "goals": 9, "assists": 2, "yellowCards": 0, "redCards": 0 },
+    { "id": "balia", "name": "Balia", "teamId": "pomarance-fc", "goals": 6, "assists": 17, "yellowCards": 0, "redCards": 0 },
+    { "id": "molinari", "name": "Molinari", "teamId": "giaguar-king", "goals": 6, "assists": 2, "yellowCards": 0, "redCards": 0 },
+    { "id": "lecis", "name": "Lecis", "teamId": "pomarance-fc", "goals": 5, "assists": 6, "yellowCards": 0, "redCards": 0 },
+    { "id": "rossi-pomarance", "name": "Rossi", "teamId": "pomarance-fc", "goals": 4, "assists": 0, "yellowCards": 0, "redCards": 0 },
+    { "id": "karasamahan", "name": "Karasamahan", "teamId": "fc-invictus", "goals": 4, "assists": 0, "yellowCards": 0, "redCards": 0 },
+    { "id": "ceppatelli", "name": "Ceppatelli", "teamId": "giaguar-king", "goals": 4, "assists": 2, "yellowCards": 0, "redCards": 0 },
+    { "id": "taddei", "name": "Taddei", "teamId": "giaguar-king", "goals": 3, "assists": 2, "yellowCards": 0, "redCards": 0 },
+    { "id": "xhani", "name": "Xhani", "teamId": "btd-king-league", "goals": 2, "assists": 3, "yellowCards": 0, "redCards": 0 },
+    { "id": "kurti", "name": "Kurti", "teamId": "fc-invictus", "goals": 2, "assists": 2, "yellowCards": 0, "redCards": 0 },
+    { "id": "xhihiani", "name": "Xhihiani", "teamId": "giaguar-king", "goals": 1, "assists": 2, "yellowCards": 0, "redCards": 0 },
+    { "id": "meta", "name": "Meta", "teamId": "btd-king-league", "goals": 1, "assists": 0, "yellowCards": 0, "redCards": 0 },
+    { "id": "buzzichelli", "name": "Buzzichelli", "teamId": "btd-king-league", "goals": 1, "assists": 0, "yellowCards": 0, "redCards": 0 },
+    { "id": "unesti", "name": "Unesti", "teamId": "giaguar-king", "goals": 1, "assists": 0, "yellowCards": 0, "redCards": 0 },
+    { "id": "castelli", "name": "Castelli", "teamId": "giaguar-king", "goals": 0, "assists": 2, "yellowCards": 0, "redCards": 0 },
+    { "id": "g-caruso", "name": "G. Caruso", "teamId": "pomarance-fc", "goals": 0, "assists": 2, "yellowCards": 0, "redCards": 0 },
+    { "id": "rizzo", "name": "Rizzo", "teamId": "giaguar-king", "goals": 0, "assists": 2, "yellowCards": 0, "redCards": 0 },
+    { "id": "caruso-m", "name": "Caruso m", "teamId": "pomarance-fc", "goals": 0, "assists": 1, "yellowCards": 0, "redCards": 0 },
+    { "id": "cibotariu", "name": "Cibotariu", "teamId": "pomarance-fc", "goals": 0, "assists": 1, "yellowCards": 0, "redCards": 0 },
+    { "id": "muzaoui", "name": "Muzaoui", "teamId": "fc-invictus", "goals": 0, "assists": 1, "yellowCards": 0, "redCards": 0 },
+    { "id": "spinelli", "name": "Spinelli", "teamId": "fc-invictus", "goals": 0, "assists": 1, "yellowCards": 0, "redCards": 0 }
+  ],
+  "matchdays": [
+    { "id": "day-1", "number": 1, "phase": "andata", "status": "completed" },
+    { "id": "day-2", "number": 2, "phase": "andata", "status": "completed" },
+    { "id": "day-3", "number": 3, "phase": "andata", "status": "completed" },
+    { "id": "day-4", "number": 4, "phase": "ritorno", "status": "completed" },
+    { "id": "day-5", "number": 5, "phase": "ritorno", "status": "scheduled" },
+    { "id": "day-6", "number": 6, "phase": "ritorno", "status": "scheduled" }
+  ],
+  "matches": [
+    { "id": "day-1-pomarance-giaguar", "matchdayId": "day-1", "homeTeamId": "pomarance-fc", "awayTeamId": "giaguar-king", "startsAt": "2026-05-23T16:30:00", "endsAt": "2026-05-23T17:30:00", "status": "finished", "homeScore": 5, "awayScore": 1 },
+    { "id": "day-1-btd-invictus", "matchdayId": "day-1", "homeTeamId": "btd-king-league", "awayTeamId": "fc-invictus", "startsAt": "2026-05-23T17:30:00", "endsAt": "2026-05-23T18:30:00", "status": "finished", "homeScore": 0, "awayScore": 3 },
+    { "id": "day-2-invictus-pomarance", "matchdayId": "day-2", "homeTeamId": "fc-invictus", "awayTeamId": "pomarance-fc", "startsAt": "2026-05-30T16:30:00", "endsAt": "2026-05-30T17:30:00", "status": "finished", "homeScore": 5, "awayScore": 28 },
+    { "id": "day-2-giaguar-btd", "matchdayId": "day-2", "homeTeamId": "giaguar-king", "awayTeamId": "btd-king-league", "startsAt": "2026-05-30T17:30:00", "endsAt": "2026-05-30T18:30:00", "status": "finished", "homeScore": 0, "awayScore": 3 },
+    { "id": "day-3-pomarance-btd", "matchdayId": "day-3", "homeTeamId": "pomarance-fc", "awayTeamId": "btd-king-league", "startsAt": "2026-06-06T16:30:00", "endsAt": "2026-06-06T17:30:00", "status": "finished", "homeScore": 10, "awayScore": 4 },
+    { "id": "day-3-invictus-giaguar", "matchdayId": "day-3", "homeTeamId": "fc-invictus", "awayTeamId": "giaguar-king", "startsAt": "2026-06-06T17:30:00", "endsAt": "2026-06-06T18:30:00", "status": "finished", "homeScore": 8, "awayScore": 5 },
+    { "id": "day-4-giaguar-pomarance", "matchdayId": "day-4", "homeTeamId": "giaguar-king", "awayTeamId": "pomarance-fc", "startsAt": "2026-06-13T16:30:00", "endsAt": "2026-06-13T17:30:00", "status": "finished", "homeScore": 4, "awayScore": 5 },
+    { "id": "day-4-invictus-btd", "matchdayId": "day-4", "homeTeamId": "fc-invictus", "awayTeamId": "btd-king-league", "startsAt": "2026-06-13T17:30:00", "endsAt": "2026-06-13T18:30:00", "status": "finished", "homeScore": 0, "awayScore": 3 },
+    { "id": "day-5-pomarance-invictus", "matchdayId": "day-5", "homeTeamId": "pomarance-fc", "awayTeamId": "fc-invictus", "startsAt": "2026-06-20T16:30:00", "endsAt": "2026-06-20T17:30:00", "status": "scheduled", "homeScore": null, "awayScore": null },
+    { "id": "day-5-btd-giaguar", "matchdayId": "day-5", "homeTeamId": "btd-king-league", "awayTeamId": "giaguar-king", "startsAt": "2026-06-20T17:30:00", "endsAt": "2026-06-20T18:30:00", "status": "scheduled", "homeScore": null, "awayScore": null },
+    { "id": "day-6-btd-pomarance", "matchdayId": "day-6", "homeTeamId": "btd-king-league", "awayTeamId": "pomarance-fc", "startsAt": "2026-06-27T16:30:00", "endsAt": "2026-06-27T17:30:00", "status": "scheduled", "homeScore": null, "awayScore": null },
+    { "id": "day-6-giaguar-invictus", "matchdayId": "day-6", "homeTeamId": "giaguar-king", "awayTeamId": "fc-invictus", "startsAt": "2026-06-27T17:30:00", "endsAt": "2026-06-27T18:30:00", "status": "scheduled", "homeScore": null, "awayScore": null }
+  ]
+}

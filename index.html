@@ -7,6 +7,7 @@
     <title>Pomarance Football League 2026 - Archivio e Prossima Stagione</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="data-provider.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -419,7 +420,7 @@
         //  → Il campo "logo" è opzionale: se vuoi un logo di default
         //    inserisci il path (es. "assets/squadra1.png")
         // ═══════════════════════════════════════════════════════════════
-        const teams = [
+        let teams = [
             {
                 id: 1,
                 name: "POMARANCE FC",          // ← nome squadra
@@ -462,7 +463,7 @@
         //    - homeScore / awayScore: numero oppure null se da giocare
         //  → Aggiorna le date e i risultati man mano che si gioca
         // ═══════════════════════════════════════════════════════════════
-        const schedule = [
+        let schedule = [
             {
                 // ⚽ COME AGGIORNARE I RISULTATI IN FUTURO:
                 // Sostituisci `null` con il numero di gol segnati (es. homeScore: 5, awayScore: 1).
@@ -511,7 +512,7 @@
         //  → goals, assists, yellowCards, redCards: numeri interi
         //  → Ordina pure come vuoi, il render ordina automaticamente per gol
         // ═══════════════════════════════════════════════════════════════
-        const playerStandings = [
+        let playerStandings = [
             // ⚽ COME AGGIORNARE LA CLASSIFICA MARCATORI IN FUTURO:
             // Aggiungi un nuovo oggetto con le stats del giocatore qui sotto.
             // "team" corrisponde all'id della squadra impostato sopra: 
@@ -794,7 +795,19 @@
 
 
 
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                if (window.PFLDataProvider) {
+                    const season = await window.PFLDataProvider.loadStaticSeason();
+                    const adapted = window.PFLDataProvider.adaptSeasonForPage(season);
+                    teams = adapted.teams;
+                    schedule = adapted.schedule;
+                    playerStandings = adapted.playerStandings;
+                }
+            } catch (e) {
+                console.warn('Uso dati integrati: non è stato possibile caricare data/season-2026.json', e);
+            }
+
             try {
                 renderTeams();
                 renderCalendar();
