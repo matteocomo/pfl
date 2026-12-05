@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pomarance Football League - Il Campo Gallerone</title>
+    <title>Pomarance Football League 2026 - Archivio e Prossima Stagione</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <script>
@@ -231,43 +231,8 @@
 
 <body class="antialiased overflow-x-hidden">
 
-    <!-- Navigation -->
-    <nav class="fixed w-full z-50 bg-night/95 backdrop-blur-md border-b border-avio/10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
-                <div class="flex items-center space-x-3">
-                    <i class="fas fa-futbol text-3xl text-topaz"></i>
-                    <span class="font-display text-2xl font-black tracking-wider text-avioLight">PFL<span
-                            class="text-topaz">2026</span></span>
-                </div>
-                <div class="hidden md:flex space-x-8">
-                    <a href="#home" class="text-avio hover:text-topaz transition-colors font-semibold">Home</a>
-                    <a href="regolamento.html"
-                        class="text-avio hover:text-topaz transition-colors font-semibold">Regolamento</a>
-                    <a href="#squadre" class="text-avio hover:text-topaz transition-colors font-semibold">Squadre</a>
-                    <a href="calendario.html"
-                        class="text-avio hover:text-topaz transition-colors font-semibold">Calendario</a>
-                    <a href="#classifica"
-                        class="text-avio hover:text-topaz transition-colors font-semibold">Classifica</a>
-                </div>
-                <button id="mobile-menu-btn" class="md:hidden text-avioLight text-2xl">
-                    <i class="fas fa-bars"></i>
-                </button>
-            </div>
-        </div>
-        <div id="mobile-menu" class="hidden md:hidden bg-nightLight border-t border-avio/10">
-            <div class="px-4 pt-2 pb-4 space-y-2">
-                <a href="#home" class="block py-2 text-avio hover:text-topaz">Home</a>
-                <a href="#regolamento" class="block py-2 text-avio hover:text-topaz">Regolamento</a>
-                <a href="#squadre" class="block py-2 text-avio hover:text-topaz">Squadre</a>
-                <a href="calendario.html" class="block py-2 text-avio hover:text-topaz">Calendario</a>
-                <a href="#classifica" class="block py-2 text-avio hover:text-topaz">Classifica</a>
-            </div>
-        </div>
-    </nav>
-
     <!-- Hero Section -->
-    <section id="home" class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
+    <section id="home" class="relative min-h-screen flex items-center justify-center py-16 overflow-hidden">
         <div class="absolute inset-0 z-0">
             <div class="absolute inset-0 bg-gradient-to-br from-night via-nightLight to-night opacity-90"></div>
             <div class="absolute top-0 left-0 w-full h-full opacity-20"
@@ -275,71 +240,45 @@
             </div>
         </div>
         <div class="relative z-10 text-center px-4 max-w-5xl mx-auto">
-            <div
-                class="mb-6 inline-block px-6 py-2 rounded-full border border-topaz/30 bg-topaz/10 text-topaz font-semibold text-sm tracking-wider uppercase animate-pulse-slow">
-                <!-- ↓ Modifica il testo del badge Hero qui sotto -->
-                Stagione 2026 • Campo Gallerone
-            </div>
             <h1 class="font-display text-5xl md:text-7xl lg:text-8xl font-black mb-6 leading-tight">
                 <span class="block text-avioLight">POMARANCE</span>
                 <span class="block gold-gradient">FOOTBALL</span>
                 <span class="block text-avioLight">LEAGUE</span>
             </h1>
             <p class="text-xl md:text-2xl text-avio mb-6 max-w-2xl mx-auto">
-                <!-- ↓ Modifica il sottotitolo Hero qui -->
-                Il torneo definitivo a 4 squadre • 7 giocatori • Andata e Ritorno
+                Quattro squadre. Dodici settimane memorabili. Una base pronta a diventare molto più grande.
             </p>
-
-            <div class="max-w-5xl mx-auto mb-14">
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <a href="regolamento.html"
-                        class="card-glass rounded-2xl border border-topaz/30 bg-night/75 backdrop-blur-sm px-4 py-5 text-center hover:border-topaz hover:-translate-y-1 transition-all">
-                        <div class="flex items-center justify-center h-14 w-14 mx-auto mb-3 rounded-2xl bg-topaz/10 text-topaz">
-                            <i class="fas fa-book text-2xl"></i>
-                        </div>
-                        <span class="block text-sm font-bold text-avioLight">Regolamento</span>
-                    </a>
-                    <a href="#squadre"
-                        class="card-glass rounded-2xl border border-topaz/30 bg-night/75 backdrop-blur-sm px-4 py-5 text-center hover:border-topaz hover:-translate-y-1 transition-all">
-                        <div class="flex items-center justify-center h-14 w-14 mx-auto mb-3 rounded-2xl bg-topaz/10 text-topaz">
-                            <i class="fas fa-users text-2xl"></i>
-                        </div>
-                        <span class="block text-sm font-bold text-avioLight">Squadre</span>
-                    </a>
-                    <a href="calendario.html"
-                        class="card-glass rounded-2xl border border-topaz/30 bg-night/75 backdrop-blur-sm px-4 py-5 text-center hover:border-topaz hover:-translate-y-1 transition-all">
-                        <div class="flex items-center justify-center h-14 w-14 mx-auto mb-3 rounded-2xl bg-topaz/10 text-topaz">
-                            <i class="fas fa-calendar-alt text-2xl"></i>
-                        </div>
-                        <span class="block text-sm font-bold text-avioLight">Calendario</span>
-                    </a>
+            <div class="card-glass max-w-3xl mx-auto rounded-3xl p-7 md:p-9 border border-topaz/20 text-left relative overflow-hidden">
+                <div class="absolute -right-16 -top-16 w-48 h-48 rounded-full bg-topaz/10 blur-3xl"></div>
+                <div class="relative">
+                    <h2 class="font-display text-4xl md:text-6xl font-black text-avioLight leading-tight mb-5">
+                        IL GIOCO CAMBIA.<br><span class="gold-gradient">RIPARTIAMO.</span>
+                    </h2>
+                    <p class="text-avio text-base md:text-lg mb-6 max-w-2xl">
+                        Stiamo preparando qualcosa di nuovo per chi vive il torneo in campo e per chi lo segue.
+                        Ci sono più idee in arrivo, ma non tutte sono pronte da raccontare.
+                    </p>
                     <a href="#classifica"
-                        class="card-glass rounded-2xl border border-topaz/30 bg-night/75 backdrop-blur-sm px-4 py-5 text-center hover:border-topaz hover:-translate-y-1 transition-all">
-                        <div class="flex items-center justify-center h-14 w-14 mx-auto mb-3 rounded-2xl bg-topaz/10 text-topaz">
-                            <i class="fas fa-list-ol text-2xl"></i>
-                        </div>
-                        <span class="block text-sm font-bold text-avioLight">Classifica</span>
+                        class="inline-flex items-center gap-3 rounded-2xl border border-topaz/30 bg-topaz/10 px-5 py-4 text-topaz font-bold hover:bg-topaz hover:text-night transition-all">
+                        Rivedi i numeri del 2026
+                        <i class="fas fa-arrow-down"></i>
                     </a>
                 </div>
             </div>
 
-        </div>
-        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce">
-            <i class="fas fa-chevron-down text-topaz text-2xl"></i>
         </div>
     </section>
 
     <!-- ══════════════════════════════════════════
          SQUADRE SECTION
          Per aggiungere/modificare squadre, edita l'array `teams` nello script in fondo.
-         Per caricare il logo: clicca sul cerchio logo nella card squadra.
+         I loghi restano parte dell'archivio della stagione.
     ══════════════════════════════════════════ -->
     <section id="squadre" class="py-20 bg-night">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center mb-16">
                 <h2 class="font-display text-4xl md:text-5xl font-bold text-avioLight mb-4">LE SQUADRE</h2>
                 <div class="w-24 h-1 bg-topaz mx-auto rounded-full mb-4"></div>
-                <p class="text-avio">Clicca sulla card per scoprire rosa e statistiche</p>
             </div>
             <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto" id="teams-container">
                 <!-- Popolato da JS -->
@@ -401,7 +340,6 @@
             <div class="text-center mb-16">
                 <h2 class="font-display text-4xl md:text-5xl font-bold text-avioLight mb-4">CLASSIFICA MARCATORI</h2>
                 <div class="w-24 h-1 bg-topaz mx-auto rounded-full mb-4"></div>
-                <p class="text-avio">sito in costruzione</p>
             </div>
             <div class="table-container">
                 <div class="card-glass rounded-2xl overflow-hidden border border-avio/10 min-w-[560px]">
@@ -618,7 +556,7 @@
                     ? `<img src="${effectiveLogo}" alt="${team.name}">`
                     : `<i class="${team.icon}" style="color:${team.color};font-size:2rem;"></i>`;
                 return `
-                <a href="${team.page}" class="team-card" style="--team-color:${team.color}">
+                <div class="team-card" style="--team-color:${team.color}">
                     <div class="flex items-center gap-5">
                         <div class="logo-wrap">
                             <div class="logo-circle" style="border-color:${team.color}" id="logo-circle-${team.id}">
@@ -638,9 +576,9 @@
                             <div class="h-1 w-4 rounded-full opacity-40" style="background:${team.color}"></div>
                             <div class="h-1 w-2 rounded-full opacity-20" style="background:${team.color}"></div>
                         </div>
-                        <span class="text-xs text-avio/50">Vedi profilo →</span>
+                        <span class="text-xs text-avio/50">Archivio 2026</span>
                     </div>
-                </a>`;
+                </div>`;
             }).join('');
         };
 
@@ -829,17 +767,6 @@
             }).join('');
         };
 
-
-        // Mobile menu
-        const initMobileMenu = () => {
-            const btn = document.getElementById('mobile-menu-btn');
-            const menu = document.getElementById('mobile-menu');
-            if (btn && menu) {
-                btn.addEventListener('click', () => menu.classList.toggle('hidden'));
-                menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.add('hidden')));
-            }
-        };
-
         // Smooth scroll
         const initSmoothScroll = () => {
             document.querySelectorAll('a[href^="#"]').forEach(a => {
@@ -873,7 +800,6 @@
                 renderCalendar();
                 renderStandings();
                 renderPlayerStandings();
-                initMobileMenu();
                 initSmoothScroll();
                 initAnimations();
 
