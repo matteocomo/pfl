@@ -2,6 +2,7 @@ archive-stagione-2026.md
 node_modules/
 .env
 .env.*
+firebase-config.local.js
 firebase-adminsdk*.json
 serviceAccountKey.json
 supabase/.env
