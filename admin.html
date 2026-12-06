@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PFL - Pannello di controllo</title>
+    <link href="assets/tailwind.css" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="firebase-provider.js"></script>
+    <script src="data-provider.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: #09111f; color: #e2e8f0; }
+        .panel { background: rgba(21, 30, 50, .92); border: 1px solid rgba(148,163,184,.12); }
+        .field { background: #0b1120; border: 1px solid rgba(148,163,184,.22); }
+        .field:focus { border-color: #f59e0b; outline: none; }
+        .tab-active { color: #fbbf24; border-color: #f59e0b; background: rgba(245,158,11,.08); }
+        .auth-overlay { background: rgba(4, 10, 20, .96); backdrop-filter: blur(12px); }
+        .field { min-height: 44px; }
+        .login-card {
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .34);
+        }
+        .login-brand {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            box-shadow: 0 12px 30px rgba(245, 158, 11, .18);
+        }
+        .user-box {
+            max-width: 220px;
+            background: rgba(15, 23, 42, .55);
+        }
+        @media (max-width: 640px) {
+            body { font-size: 14px; }
+            header .header-inner {
+                align-items: flex-start;
+            }
+            #admin-header h1 {
+                font-size: 1.05rem;
+            }
+            #admin-header .header-actions {
+                justify-content: flex-end;
+                flex-wrap: wrap;
+            }
+            #admin-header .preview-label {
+                display: none;
+            }
+            .user-box {
+                max-width: 150px;
+            }
+            .user-box .user-email {
+                max-width: 95px;
+            }
+            .tab-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .match-grid { grid-template-columns: minmax(0, 1fr) 72px 72px minmax(0, 1fr); }
+            .match-grid strong { text-align: center; font-size: .78rem; }
+            .player-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .player-grid .player-name { grid-column: 1 / -1; }
+            .team-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div id="auth-overlay" class="auth-overlay fixed inset-0 z-50 hidden items-center justify-center px-4" role="dialog" aria-modal="true" aria-labelledby="login-title">
+        <form id="login-form" class="login-card panel w-full max-w-sm rounded-2xl p-6">
+            <div class="mb-5 flex items-center gap-3">
+                <div class="login-brand flex shrink-0 items-center justify-center rounded-xl text-slate-950">
+                    <i class="fas fa-futbol"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-[.2em] text-amber-400">Pomarance Football League</p>
+                    <h2 id="login-title" class="mt-1 text-xl font-bold">Accedi al pannello</h2>
+                </div>
+            </div>
+            <p class="mb-5 text-sm leading-6 text-slate-400">Inserisci le credenziali assegnate dall'organizzatore.</p>
+            <label class="block text-xs font-semibold text-slate-300">Email
+                <input id="login-email" class="field mt-1 block w-full rounded-lg px-3 text-white" type="email" autocomplete="username" required>
+            </label>
+            <label class="mt-3 block text-xs font-semibold text-slate-300">Password
+                <input id="login-password" class="field mt-1 block w-full rounded-lg px-3 text-white" type="password" autocomplete="current-password" required>
+            </label>
+            <p id="login-error" class="mt-3 hidden rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2 text-sm text-red-300"></p>
+            <button class="mt-5 w-full rounded-lg bg-amber-400 px-4 py-3 font-bold text-slate-950" type="submit">
+                <i class="fas fa-right-to-bracket mr-2"></i>Accedi
+            </button>
+        </form>
+    </div>
+
+    <header id="admin-header" class="border-b border-slate-700/60 bg-slate-950/70">
+        <div class="header-inner mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4">
+            <div>
+                <p class="text-xs uppercase tracking-[.24em] text-amber-400">Pomarance Football League</p>
+                <h1 class="text-xl font-black">Pannello amministratore</h1>
+            </div>
+            <div class="header-actions flex items-center gap-2">
+                <span id="mode-badge" class="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs text-emerald-300">
+                    <i class="fas fa-circle mr-1 text-[8px]"></i> Modalita prova
+                </span>
+                <div id="user-box" class="user-box hidden items-center gap-2 rounded-lg border border-slate-700 px-3 py-2">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-400 text-sm font-bold text-slate-950">
+                        <i class="fas fa-user"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <p class="text-[10px] uppercase tracking-wider text-slate-400">Account</p>
+                        <p id="user-name" class="user-email truncate text-xs font-semibold text-slate-200"></p>
+                    </div>
+                </div>
+                <button id="logout-button" class="hidden rounded-lg border border-slate-600 px-3 py-2 text-sm hover:border-red-400">
+                    <i class="fas fa-right-from-bracket"></i><span class="ml-2 hidden sm:inline">Esci</span>
+                </button>
+                <a href="index.html" target="_blank" class="rounded-lg border border-slate-600 px-3 py-2 text-sm hover:border-amber-400">
+                    <i class="fas fa-eye mr-2"></i><span class="preview-label">Anteprima sito</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main id="admin-main" class="mx-auto max-w-6xl px-4 py-6">
+        <div class="tab-list mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <button class="tab tab-active rounded-xl border px-4 py-3 text-left" data-tab="matches">
+                <i class="fas fa-futbol mr-2"></i>Risultati
+            </button>
+            <button class="tab rounded-xl border border-slate-700 px-4 py-3 text-left" data-tab="players">
+                <i class="fas fa-user mr-2"></i>Giocatori
+            </button>
+            <button class="tab rounded-xl border border-slate-700 px-4 py-3 text-left" data-tab="teams">
+                <i class="fas fa-shield-halved mr-2"></i>Squadre
+            </button>
+            <button class="tab rounded-xl border border-slate-700 px-4 py-3 text-left" data-tab="fantacalcio">
+                <i class="fas fa-trophy mr-2"></i>Fantacalcio
+            </button>
+        </div>
+
+        <section id="matches-tab" class="tab-panel panel rounded-2xl p-4 md:p-6">
+            <div class="mb-5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+                <div>
+                    <p class="text-xs uppercase tracking-widest text-slate-400">Stagione in gestione</p>
+                    <h2 id="season-name" class="mt-1 text-2xl font-bold"></h2>
+                </div>
+                <button id="reset-draft" class="rounded-lg border border-red-400/30 px-4 py-2 text-sm text-red-300 hover:bg-red-400/10">
+                    <i class="fas fa-rotate-left mr-2"></i>Ripristina dati originali
+                </button>
+            </div>
+            <div id="matches-list" class="grid gap-3"></div>
+        </section>
+
+        <section id="players-tab" class="tab-panel panel hidden rounded-2xl p-4 md:p-6">
+            <h2 class="mb-5 text-2xl font-bold">Statistiche giocatori</h2>
+            <div id="players-list" class="grid gap-3"></div>
+        </section>
+
+        <section id="teams-tab" class="tab-panel panel hidden rounded-2xl p-4 md:p-6">
+            <h2 class="mb-5 text-2xl font-bold">Squadre</h2>
+            <div id="teams-list" class="grid gap-3 md:grid-cols-2"></div>
+        </section>
+
+        <section id="fantacalcio-tab" class="tab-panel panel hidden rounded-2xl p-4 md:p-6">
+            <h2 class="text-2xl font-bold">Fantacalcio</h2>
+            <p class="mt-2 max-w-2xl text-sm leading-7 text-slate-300">
+                Questa sezione sara il prossimo modulo. Le statistiche giocatore gia raccolte qui potranno alimentare
+                voti, bonus, formazione e classifica fantasy senza duplicare i dati.
+            </p>
+            <div class="mt-5 grid gap-3 md:grid-cols-3">
+                <div class="rounded-xl border border-slate-700 p-4"><i class="fas fa-users text-amber-400"></i><p class="mt-2 font-bold">Partecipanti</p></div>
+                <div class="rounded-xl border border-slate-700 p-4"><i class="fas fa-clipboard-list text-amber-400"></i><p class="mt-2 font-bold">Formazioni</p></div>
+                <div class="rounded-xl border border-slate-700 p-4"><i class="fas fa-chart-line text-amber-400"></i><p class="mt-2 font-bold">Classifica</p></div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" class="fixed bottom-5 right-5 hidden rounded-lg bg-amber-400 px-4 py-3 text-sm font-bold text-slate-950 shadow-xl"></div>
+
+    <script>
+        const DRAFT_KEY = 'pfl-admin-season-draft';
+        let season;
+
+        const clone = value => JSON.parse(JSON.stringify(value));
+
+        const showToast = message => {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(showToast.timer);
+            showToast.timer = setTimeout(() => toast.classList.add('hidden'), 2200);
+        };
+
+        const saveDraft = () => {
+            Promise.resolve(window.PFLDataProvider.saveSeason(season))
+                .then(() => showToast('Bozza pubblicata'))
+                .catch(error => {
+                    console.error(error);
+                    showToast('Salvataggio non riuscito');
+                });
+        };
+
+        const teamName = id => season.teams.find(team => team.id === id)?.name || id;
+
+        const renderMatches = () => {
+            const container = document.getElementById('matches-list');
+            container.innerHTML = season.matches.map(match => {
+                const matchday = season.matchdays.find(day => day.id === match.matchdayId);
+                return `
+                    <article class="rounded-xl border border-slate-700/70 bg-slate-900/50 p-4" data-match-id="${match.id}">
+                        <div class="mb-3 flex items-center justify-between">
+                            <span class="text-xs uppercase tracking-widest text-slate-400">Giornata ${matchday?.number || '-'}</span>
+                            <select class="field rounded-lg px-3 py-2 text-sm" data-field="status">
+                                ${['scheduled','live','finished','postponed'].map(status =>
+                                    `<option value="${status}" ${match.status === status ? 'selected' : ''}>${status}</option>`
+                                ).join('')}
+                            </select>
+                        </div>
+                        <div class="match-grid grid items-center gap-2 md:gap-3 md:grid-cols-[1fr_90px_90px_1fr]">
+                            <strong class="md:text-right">${teamName(match.homeTeamId)}</strong>
+                            <input class="field rounded-lg px-3 py-3 text-center text-lg font-bold" type="number" min="0" max="99"
+                                value="${match.homeScore ?? ''}" placeholder="-" data-field="homeScore" aria-label="Gol squadra casa">
+                            <input class="field rounded-lg px-3 py-3 text-center text-lg font-bold" type="number" min="0" max="99"
+                                value="${match.awayScore ?? ''}" placeholder="-" data-field="awayScore" aria-label="Gol squadra ospite">
+                            <strong>${teamName(match.awayTeamId)}</strong>
+                        </div>
+                        <div class="mt-3 flex justify-end">
+                            <button class="save-match rounded-lg bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950">
+                                <i class="fas fa-save mr-2"></i>Salva
+                            </button>
+                        </div>
+                    </article>`;
+            }).join('');
+
+            container.querySelectorAll('.save-match').forEach(button => {
+                button.addEventListener('click', () => {
+                    const card = button.closest('[data-match-id]');
+                    const match = season.matches.find(item => item.id === card.dataset.matchId);
+                    const status = card.querySelector('[data-field="status"]').value;
+                    const homeValue = card.querySelector('[data-field="homeScore"]').value;
+                    const awayValue = card.querySelector('[data-field="awayScore"]').value;
+                    match.status = status;
+                    match.homeScore = homeValue === '' ? null : Number(homeValue);
+                    match.awayScore = awayValue === '' ? null : Number(awayValue);
+                    saveDraft();
+                });
+            });
+        };
+
+        const renderPlayers = () => {
+            const container = document.getElementById('players-list');
+            container.innerHTML = season.players.map(player => `
+                <article class="player-grid grid gap-3 rounded-xl border border-slate-700/70 bg-slate-900/50 p-4 md:grid-cols-[1fr_110px_110px_110px_110px]" data-player-id="${player.id}">
+                    <div class="player-name">
+                        <strong>${player.name}</strong>
+                        <p class="text-xs text-slate-400">${teamName(player.teamId)}</p>
+                    </div>
+                    ${[
+                        ['goals','Gol'],
+                        ['assists','Assist'],
+                        ['yellowCards','Gialli'],
+                        ['redCards','Rossi']
+                    ].map(([field,label]) => `
+                        <label class="text-xs text-slate-400">${label}
+                            <input class="field mt-1 block w-full rounded-lg px-3 py-2 text-center text-white" type="number" min="0" max="99"
+                                value="${player[field]}" data-player-field="${field}">
+                        </label>`).join('')}
+                    <button class="save-player rounded-lg bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950 md:col-start-5">
+                        <i class="fas fa-save mr-2"></i>Salva
+                    </button>
+                </article>`).join('');
+
+            container.querySelectorAll('.save-player').forEach(button => {
+                button.addEventListener('click', () => {
+                    const card = button.closest('[data-player-id]');
+                    const player = season.players.find(item => item.id === card.dataset.playerId);
+                    card.querySelectorAll('[data-player-field]').forEach(input => {
+                        player[input.dataset.playerField] = Number(input.value || 0);
+                    });
+                    saveDraft();
+                });
+            });
+        };
+
+        const renderTeams = () => {
+            const container = document.getElementById('teams-list');
+            container.innerHTML = season.teams.map(team => `
+                <article class="rounded-xl border border-slate-700/70 bg-slate-900/50 p-4" data-team-id="${team.id}">
+                    <label class="text-xs text-slate-400">Nome squadra
+                        <input class="field mt-1 block w-full rounded-lg px-3 py-2 text-white" value="${team.name}" data-team-name>
+                    </label>
+                    <div class="mt-3 flex justify-end">
+                        <button class="save-team rounded-lg bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950">Salva</button>
+                    </div>
+                </article>`).join('');
+
+            container.querySelectorAll('.save-team').forEach(button => {
+                button.addEventListener('click', () => {
+                    const card = button.closest('[data-team-id]');
+                    const team = season.teams.find(item => item.id === card.dataset.teamId);
+                    team.name = card.querySelector('[data-team-name]').value.trim() || team.name;
+                    saveDraft();
+                });
+            });
+        };
+
+        const setupTabs = () => {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.tab').forEach(item => item.classList.remove('tab-active'));
+                    tab.classList.add('tab-active');
+                    document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+                    document.getElementById(`${tab.dataset.tab}-tab`).classList.remove('hidden');
+                });
+            });
+        };
+
+        document.getElementById('reset-draft').addEventListener('click', () => {
+            localStorage.removeItem(DRAFT_KEY);
+            fetch('data/season-2026.json')
+                .then(response => response.json())
+                .then(async original => {
+                    season = original;
+                    if (window.PFLFirebaseProvider.isConfigured()) {
+                        await window.PFLFirebaseProvider.saveSeason(original);
+                    } else {
+                        window.PFLDataProvider.clearSeasonProvider();
+                    }
+                    document.getElementById('season-name').textContent = season.season.name;
+                    renderMatches();
+                    renderPlayers();
+                    renderTeams();
+                    showToast('Dati originali ripristinati');
+                });
+        });
+
+        async function loadSeason() {
+            season = await window.PFLDataProvider.loadStaticSeason();
+            document.getElementById('season-name').textContent = season.season.name;
+            renderMatches();
+            renderPlayers();
+            renderTeams();
+        }
+
+        const firebaseEnabled = window.PFLFirebaseProvider.isConfigured();
+        const overlay = document.getElementById('auth-overlay');
+        const logoutButton = document.getElementById('logout-button');
+        const modeBadge = document.getElementById('mode-badge');
+        const userBox = document.getElementById('user-box');
+        const userName = document.getElementById('user-name');
+        if (firebaseEnabled) {
+            window.PFLFirebaseProvider.init();
+            window.PFLDataProvider.registerSeasonProvider({
+                loadSeason: () => window.PFLFirebaseProvider.loadSeason('pfl-2026'),
+                saveSeason: seasonData => window.PFLFirebaseProvider.saveSeason(seasonData)
+            });
+            modeBadge.innerHTML = '<i class="fas fa-circle mr-1 text-[8px]"></i> Firebase attivo';
+            modeBadge.className = 'rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs text-amber-300';
+
+            window.PFLFirebaseProvider.onAuthStateChanged(async user => {
+                if (user) {
+                    const role = await window.PFLFirebaseProvider.getUserRole();
+                    if (!['organizer', 'operator'].includes(role)) {
+                        const error = document.getElementById('login-error');
+                        error.textContent = 'Accesso non autorizzato. Il tuo account non dispone del ruolo Operatore o Organizzatore.';
+                        error.classList.remove('hidden');
+                        await window.PFLFirebaseProvider.signOut();
+                        overlay.classList.remove('hidden');
+                        overlay.classList.add('flex');
+                        return;
+                    }
+                    overlay.classList.add('hidden');
+                    overlay.classList.remove('flex');
+                    logoutButton.classList.remove('hidden');
+                    const displayName = user.displayName?.trim();
+                    const emailName = user.email ? user.email.split('@')[0] : '';
+                    userName.textContent = displayName || emailName || 'Utente';
+                    userName.title = user.email || displayName || 'Utente';
+                    userBox.classList.remove('hidden');
+                    userBox.classList.add('flex');
+                    setupTabs();
+                    loadSeason();
+                } else {
+                    overlay.classList.remove('hidden');
+                    overlay.classList.add('flex');
+                    logoutButton.classList.add('hidden');
+                    userBox.classList.add('hidden');
+                    userBox.classList.remove('flex');
+                    userName.textContent = '';
+                }
+            });
+
+            document.getElementById('login-form').addEventListener('submit', async event => {
+                event.preventDefault();
+                const error = document.getElementById('login-error');
+                error.classList.add('hidden');
+                try {
+                    await window.PFLFirebaseProvider.signIn(
+                        document.getElementById('login-email').value,
+                        document.getElementById('login-password').value
+                    );
+                } catch (loginError) {
+                    error.textContent = 'Accesso non riuscito. Controlla email e password.';
+                    error.classList.remove('hidden');
+                    console.warn(loginError);
+                }
+            });
+
+            logoutButton.addEventListener('click', () => window.PFLFirebaseProvider.signOut());
+        } else {
+            document.getElementById('auth-overlay').classList.add('hidden');
+            setupTabs();
+            loadSeason();
+        }
+    </script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 archive-stagione-2026.md
+node_modules/
 .env
 .env.*
 firebase-adminsdk*.json

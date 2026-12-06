@@ -1,4 +1,7 @@
 (() => {
+    const ADMIN_DRAFT_KEY = 'pfl-admin-season-draft';
+    let seasonProvider = null;
+
     const getTeamPage = (teamId) => {
         const pages = {
             'pomarance-fc': 'squadra1.html',
@@ -20,6 +23,23 @@
     };
 
     const loadStaticSeason = async () => {
+        if (seasonProvider?.loadSeason) {
+            try {
+                return await seasonProvider.loadSeason();
+            } catch (error) {
+                console.warn('Provider stagionale non disponibile: uso i dati statici.', error);
+            }
+        }
+
+        const draft = localStorage.getItem(ADMIN_DRAFT_KEY);
+        if (draft) {
+            try {
+                return JSON.parse(draft);
+            } catch (error) {
+                console.warn('Bozza pannello non valida: uso i dati statici.', error);
+            }
+        }
+
         const response = await fetch('data/season-2026.json', { cache: 'no-store' });
         if (!response.ok) throw new Error(`Impossibile caricare i dati 2026: ${response.status}`);
         return response.json();
@@ -67,6 +87,22 @@
     };
 
     window.PFLDataProvider = {
+        registerSeasonProvider(provider) {
+            if (!provider || typeof provider.loadSeason !== 'function') {
+                throw new Error('Provider stagionale non valido');
+            }
+            seasonProvider = provider;
+        },
+        clearSeasonProvider() {
+            seasonProvider = null;
+        },
+        async saveSeason(season) {
+            if (seasonProvider?.saveSeason) {
+                await seasonProvider.saveSeason(season);
+                return;
+            }
+            localStorage.setItem(ADMIN_DRAFT_KEY, JSON.stringify(season));
+        },
         loadStaticSeason,
         adaptSeasonForPage
     };

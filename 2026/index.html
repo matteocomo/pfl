@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="it" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pomarance Football League - Il Campo Gallerone</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        night: '#0b1120',
+                        nightLight: '#151e32',
+                        avio: '#94a3b8',
+                        avioLight: '#e2e8f0',
+                        topaz: '#f59e0b',
+                        topazDark: '#d97706'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['Orbitron', 'Impact', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Orbitron:wght@700;900&display=swap');
+
+        body {
+            background-color: #0b1120;
+            color: #e2e8f0;
+        }
+
+        .gold-gradient {
+            background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 50%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .card-glass {
+            background: rgba(21, 30, 50, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .hover-gold:hover {
+            border-color: #f59e0b;
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+        }
+
+        .animate-pulse-slow {
+            animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide-in {
+            animation: slideIn 0.6s ease-out forwards;
+        }
+
+        .match-card {
+            background: linear-gradient(135deg, #151e32 0%, #1e293b 100%);
+            border-left: 4px solid #f59e0b;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .table-container::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .table-container::-webkit-scrollbar-track {
+            background: #0b1120;
+        }
+
+        .table-container::-webkit-scrollbar-thumb {
+            background: #f59e0b;
+            border-radius: 3px;
+        }
+
+        /* ── TEAM CARDS ── */
+        .team-card {
+            background: rgba(21, 30, 50, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            display: block;
+        }
+
+        .team-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent 50%, rgba(245, 158, 11, 0.07) 100%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .team-card:hover {
+            border-color: #f59e0b;
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(245, 158, 11, 0.18);
+        }
+
+        .team-card:hover::after {
+            opacity: 1;
+        }
+
+        .team-card:active {
+            transform: translateY(-2px);
+        }
+
+        /* ── LOGO CONTAINER ── */
+        .logo-wrap {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            flex-shrink: 0;
+        }
+
+        .logo-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #0b1120;
+            border: 2px solid var(--team-color);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .logo-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .team-card:hover .team-name {
+            color: #f59e0b;
+        }
+
+        .team-arrow {
+            transition: transform 0.3s;
+        }
+
+        .team-card:hover .team-arrow {
+            transform: translateX(5px);
+        }
+
+        /* ── LOGO PICCOLO IN CLASSIFICA ── */
+        .standing-logo {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #0b1120;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .standing-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        @keyframes floatUp {
+            from { background-position: 0 0; }
+            to { background-position: 0 -100px; }
+        }
+
+        @keyframes introReveal {
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .skip-btn {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            color: rgba(255,255,255,0.5);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 999px;
+            transition: all 0.3s;
+        }
+        .skip-btn:hover {
+            color: #fff;
+            border-color: #fff;
+            background: rgba(255,255,255,0.1);
+        }
+    </style>
+</head>
+
+<body class="antialiased overflow-x-hidden">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-night/95 backdrop-blur-md border-b border-avio/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-futbol text-3xl text-topaz"></i>
+                    <span class="font-display text-2xl font-black tracking-wider text-avioLight">PFL<span
+                            class="text-topaz">2026</span></span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#home" class="text-avio hover:text-topaz transition-colors font-semibold">Home</a>
+                    <a href="regolamento.html"
+                        class="text-avio hover:text-topaz transition-colors font-semibold">Regolamento</a>
+                    <a href="#squadre" class="text-avio hover:text-topaz transition-colors font-semibold">Squadre</a>
+                    <a href="calendario.html"
+                        class="text-avio hover:text-topaz transition-colors font-semibold">Calendario</a>
+                    <a href="#classifica"
+                        class="text-avio hover:text-topaz transition-colors font-semibold">Classifica</a>
+                </div>
+                <button id="mobile-menu-btn" class="md:hidden text-avioLight text-2xl">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-nightLight border-t border-avio/10">
+            <div class="px-4 pt-2 pb-4 space-y-2">
+                <a href="#home" class="block py-2 text-avio hover:text-topaz">Home</a>
+                <a href="#regolamento" class="block py-2 text-avio hover:text-topaz">Regolamento</a>
+                <a href="#squadre" class="block py-2 text-avio hover:text-topaz">Squadre</a>
+                <a href="calendario.html" class="block py-2 text-avio hover:text-topaz">Calendario</a>
+                <a href="#classifica" class="block py-2 text-avio hover:text-topaz">Classifica</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <div class="absolute inset-0 bg-gradient-to-br from-night via-nightLight to-night opacity-90"></div>
+            <div class="absolute top-0 left-0 w-full h-full opacity-20"
+                style="background-image:url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%2394a3b8\' fill-opacity=\'0.05\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')">
+            </div>
+        </div>
+        <div class="relative z-10 text-center px-4 max-w-5xl mx-auto">
+            <div
+                class="mb-6 inline-block px-6 py-2 rounded-full border border-topaz/30 bg-topaz/10 text-topaz font-semibold text-sm tracking-wider uppercase animate-pulse-slow">
+                <!-- ↓ Modifica il testo del badge Hero qui sotto -->
+                Stagione 2026 • Campo Gallerone
+            </div>
+            <h1 class="font-display text-5xl md:text-7xl lg:text-8xl font-black mb-6 leading-tight">
+                <span class="block text-avioLight">POMARANCE</span>
+                <span class="block gold-gradient">FOOTBALL</span>
+                <span class="block text-avioLight">LEAGUE</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-avio mb-6 max-w-2xl mx-auto">
+                <!-- ↓ Modifica il sottotitolo Hero qui -->
+                Il torneo definitivo a 4 squadre • 7 giocatori • Andata e Ritorno
+            </p>
+
+            <div class="max-w-5xl mx-auto mb-14">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <a href="regolamento.html"
+                        class="card-glass rounded-2xl border border-topaz/30 bg-night/75 backdrop-blur-sm px-4 py-5 text-center hover:border-topaz hover:-translate-y-1 transition-all">
+                        <div class="flex items-center justify-center h-14 w-14 mx-auto mb-3 rounded-2xl bg-topaz/10 text-topaz">
+                            <i class="fas fa-book text-2xl"></i>
+                        </div>
+                        <span class="block text-sm font-bold text-avioLight">Regolamento</span>
+                    </a>
+                    <a href="#squadre"
+                        class="card-glass rounded-2xl border border-topaz/30 bg-night/75 backdrop-blur-sm px-4 py-5 text-center hover:border-topaz hover:-translate-y-1 transition-all">
+                        <div class="flex items-center justify-center h-14 w-14 mx-auto mb-3 rounded-2xl bg-topaz/10 text-topaz">
+                            <i class="fas fa-users text-2xl"></i>
+                        </div>
+                        <span class="block text-sm font-bold text-avioLight">Squadre</span>
+                    </a>
+                    <a href="calendario.html"
+                        class="card-glass rounded-2xl border border-topaz/30 bg-night/75 backdrop-blur-sm px-4 py-5 text-center hover:border-topaz hover:-translate-y-1 transition-all">
+                        <div class="flex items-center justify-center h-14 w-14 mx-auto mb-3 rounded-2xl bg-topaz/10 text-topaz">
+                            <i class="fas fa-calendar-alt text-2xl"></i>
+                        </div>
+                        <span class="block text-sm font-bold text-avioLight">Calendario</span>
+                    </a>
+                    <a href="#classifica"
+                        class="card-glass rounded-2xl border border-topaz/30 bg-night/75 backdrop-blur-sm px-4 py-5 text-center hover:border-topaz hover:-translate-y-1 transition-all">
+                        <div class="flex items-center justify-center h-14 w-14 mx-auto mb-3 rounded-2xl bg-topaz/10 text-topaz">
+                            <i class="fas fa-list-ol text-2xl"></i>
+                        </div>
+                        <span class="block text-sm font-bold text-avioLight">Classifica</span>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce">
+            <i class="fas fa-chevron-down text-topaz text-2xl"></i>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         SQUADRE SECTION
+         Per aggiungere/modificare squadre, edita l'array `teams` nello script in fondo.
+         Per caricare il logo: clicca sul cerchio logo nella card squadra.
+    ══════════════════════════════════════════ -->
+    <section id="squadre" class="py-20 bg-night">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="font-display text-4xl md:text-5xl font-bold text-avioLight mb-4">LE SQUADRE</h2>
+                <div class="w-24 h-1 bg-topaz mx-auto rounded-full mb-4"></div>
+                <p class="text-avio">Clicca sulla card per scoprire rosa e statistiche</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto" id="teams-container">
+                <!-- Popolato da JS -->
+            </div>
+        </div>
+    </section>
+
+
+
+    <!-- ══════════════════════════════════════════
+         CLASSIFICA SQUADRE SECTION
+         Si aggiorna automaticamente in base ai risultati inseriti nel calendario.
+    ══════════════════════════════════════════ -->
+    <section id="classifica" class="py-20 bg-night">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="font-display text-4xl md:text-5xl font-bold text-avioLight mb-4">CLASSIFICA SQUADRE</h2>
+                <div class="w-24 h-1 bg-topaz mx-auto rounded-full mb-4"></div>
+            </div>
+            <div class="table-container">
+                <div class="card-glass rounded-2xl overflow-hidden border border-avio/10 min-w-[600px]">
+                    <table class="w-full text-left">
+                        <thead class="bg-nightLight border-b border-avio/10">
+                            <tr>
+                                <th class="px-4 py-4 text-topaz font-bold w-16">#</th>
+                                <th class="px-4 py-4 text-avioLight font-bold">Squadra</th>
+                                <th class="px-4 py-4 text-center text-avioLight font-bold">Pt</th>
+                                <th class="px-4 py-4 text-center text-avioLight font-bold">G</th>
+                                <th class="px-4 py-4 text-center text-avioLight font-bold">V</th>
+                                <th class="px-4 py-4 text-center text-avioLight font-bold">P</th>
+                                <th class="px-4 py-4 text-center text-avioLight font-bold">S</th>
+                                <th class="px-4 py-4 text-center text-avioLight font-bold">GF</th>
+                                <th class="px-4 py-4 text-center text-avioLight font-bold">GS</th>
+                                <th class="px-4 py-4 text-center text-avioLight font-bold">DR</th>
+                            </tr>
+                        </thead>
+                        <tbody id="standings-body" class="divide-y divide-avio/5"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="mt-6 flex flex-wrap gap-4 justify-center text-sm text-avio">
+                <span class="flex items-center gap-2">
+                    <div class="w-3 h-3 bg-topaz rounded-full"></div> Campione
+                </span>
+                <span class="flex items-center gap-2">
+                    <div class="w-3 h-3 bg-avio/30 rounded-full"></div> In corsa
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════
+         CLASSIFICA GIOCATORI SECTION
+         Per aggiornare la classifica marcatori, edita l'array `playerStandings` nello script in fondo.
+         Ogni voce: { name, team (id squadra 1-4), goals, assists, yellowCards, redCards }
+    ══════════════════════════════════════════ -->
+    <section id="classifica-giocatori" class="py-20 bg-nightLight">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="font-display text-4xl md:text-5xl font-bold text-avioLight mb-4">CLASSIFICA MARCATORI</h2>
+                <div class="w-24 h-1 bg-topaz mx-auto rounded-full mb-4"></div>
+                <p class="text-avio">sito in costruzione</p>
+            </div>
+            <div class="table-container">
+                <div class="card-glass rounded-2xl overflow-hidden border border-avio/10 min-w-[560px]">
+                    <table class="w-full text-left">
+                        <thead class="bg-nightLight border-b border-avio/10">
+                            <tr>
+                                <th class="px-4 py-4 text-topaz font-bold w-16">#</th>
+                                <th class="px-4 py-4 text-avioLight font-bold">Giocatore</th>
+                                <th class="px-4 py-4 text-avioLight font-bold">Squadra</th>
+                                <th class="px-4 py-4 text-center text-avioLight font-bold" title="Gol">
+                                    <i class="fas fa-futbol mr-1 text-topaz"></i>Gol
+                                </th>
+                                <th class="px-4 py-4 text-center text-avioLight font-bold" title="Assist">
+                                    <i class="fas fa-hands-helping mr-1 text-blue-400"></i>Assist
+                                </th>
+                                <th class="px-4 py-4 text-center text-avioLight font-bold" title="Ammonizioni">
+                                    <i class="fas fa-square mr-1 text-yellow-400"></i>
+                                </th>
+                                <th class="px-4 py-4 text-center text-avioLight font-bold" title="Espulsioni">
+                                    <i class="fas fa-square mr-1 text-red-500"></i>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="players-body" class="divide-y divide-avio/5"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-nightLight border-t border-avio/10 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-3 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-futbol text-2xl text-topaz"></i>
+                        <span class="font-display text-xl font-bold text-avioLight">PFL 2026</span>
+                    </div>
+                    <p class="text-avio text-sm">
+                        Pomarance Football League<br>
+                        Il calcio che conta, nel cuore della Val di Cecina.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-avioLight font-bold mb-4">Contatti</h4>
+                    <p class="text-avio text-sm">
+                        <!-- ↓ Modifica contatti footer qui -->
+                        <i class="fas fa-map-marker-alt mr-2 text-topaz"></i>Campo Gallerone, Pomarance<br>
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-avioLight font-bold mb-4">Social</h4>
+                    <div class="flex space-x-4">
+                        <!-- ↓ Modifica link social footer qui -->
+                        <a href="https://www.instagram.com/pomarance.football.league?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw=="
+                            class="w-10 h-10 rounded-full bg-night flex items-center justify-center text-avio hover:bg-topaz hover:text-night transition-all">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="https://www.tiktok.com/@pomarance.footbal?_r=1&_t=ZN-95GaQ6oF4yM"
+                            class="w-10 h-10 rounded-full bg-night flex items-center justify-center text-avio hover:bg-topaz hover:text-night transition-all">
+                            <i class="fab fa-tiktok"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-avio/10 pt-8 text-center text-avio text-sm">
+                <p>&copy; 2026 Pomarance Football League. Tutti i diritti riservati.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════════
+        //  DATI SQUADRE
+        //  → Modifica nome, sottotitolo, colore, icona e link pagina
+        //  → Il campo "logo" è opzionale: se vuoi un logo di default
+        //    inserisci il path (es. "assets/squadra1.png")
+        // ═══════════════════════════════════════════════════════════════
+        const teams = [
+            {
+                id: 1,
+                name: "POMARANCE FC",          // ← nome squadra
+                color: "#f59e0b",               // ← colore squadra
+                icon: "fas fa-shield-alt",      // ← icona FontAwesome (fallback senza logo)
+                logo: "assets/squadra1.jpg",                     // ← path logo di default (null = nessuno)
+                page: "squadra1.html"           // ← file pagina squadra
+            },
+            {
+                id: 2,
+                name: "BTD KING LEAGUE",        // ← nome squadra
+                color: "#3b82f6",
+                icon: "fas fa-city",
+                logo: "assets/squadra2.jpg",    // ← logo di default per questa squadra
+                page: "squadra2.html"
+            },
+            {
+                id: 3,
+                name: "FC INVICTUS",            // ← nome squadra
+                color: "#ef4444",
+                icon: "fas fa-mountain",
+                logo: "assets/squadra3.jpg",
+                page: "squadra3.html"
+            },
+            {
+                id: 4,
+                name: "GIAGUAR KING",              // ← nome squadra
+                color: "#10b981",
+                icon: "fas fa-fire",
+                logo: "assets/squadra4.jpeg",
+                page: "squadra4.html"
+            }
+        ];
+
+        // ═══════════════════════════════════════════════════════════════
+        //  CALENDARIO
+        //  → Per ogni partita:
+        //    - home / away: nome squadra (libero, non vincolato all'array teams)
+        //    - date: stringa data (es. "Sabato 15 Marzo • 20:00")
+        //    - homeScore / awayScore: numero oppure null se da giocare
+        //  → Aggiorna le date e i risultati man mano che si gioca
+        // ═══════════════════════════════════════════════════════════════
+        const schedule = [
+            {
+                // ⚽ COME AGGIORNARE I RISULTATI IN FUTURO:
+                // Sostituisci `null` con il numero di gol segnati (es. homeScore: 5, awayScore: 1).
+                // La classifica squadre e le statistiche si aggiorneranno automaticamente in base ai risultati!
+                day: "Giornata 1", type: "Andata", matches: [
+                    { home: "Pomarance FC", away: "Giaguar King", date: "23/05/2026 16:30 - 17:30", homeScore: 5, awayScore: 1 },
+                    { home: "BTD King League", away: "FC Invictus", date: "23/05/2026 17:30 - 18:30", homeScore: 0, awayScore: 3 }
+                ]
+            },
+            {
+                day: "Giornata 2", type: "Andata", matches: [
+                    { home: "FC Invictus", away: "Pomarance FC", date: "30/05/2026 16:30 - 17:30", homeScore: 5, awayScore: 28 },
+                    { home: "Giaguar King", away: "BTD King League", date: "30/05/2026 17:30 - 18:30", homeScore: 0, awayScore: 3 }
+                ]
+            },
+            {
+                day: "Giornata 3", type: "Andata", matches: [
+                    { home: "Pomarance FC", away: "BTD King League", date: "06/06/2026 16:30 - 17:30", homeScore: 10, awayScore: 4 },
+                    { home: "FC Invictus", away: "Giaguar King", date: "06/06/2026 17:30 - 18:30", homeScore: 8, awayScore: 5 }
+                ]
+            },
+            {
+                day: "Giornata 4", type: "Ritorno", matches: [
+                    { home: "Giaguar King", away: "Pomarance FC", date: "13/06/2026 16:30 - 17:30", homeScore: 4, awayScore: 5 },
+                    { home: "FC Invictus", away: "BTD King League", date: "13/06/2026 17:30 - 18:30", homeScore: 0, awayScore: 3 }
+                ]
+            },
+            {
+                day: "Giornata 5", type: "Ritorno", matches: [
+                    { home: "Pomarance FC", away: "FC Invictus", date: "20/06/2026 16:30 - 17:30", homeScore: null, awayScore: null },
+                    { home: "BTD King League", away: "Giaguar King", date: "20/06/2026 17:30 - 18:30", homeScore: null, awayScore: null }
+                ]
+            },
+            {
+                day: "Giornata 6", type: "Ritorno", matches: [
+                    { home: "BTD King League", away: "Pomarance FC", date: "27/06/2026 16:30 - 17:30", homeScore: null, awayScore: null },
+                    { home: "Giaguar King", away: "FC Invictus", date: "27/06/2026 17:30 - 18:30", homeScore: null, awayScore: null }
+                ]
+            }
+        ];
+
+        // ═══════════════════════════════════════════════════════════════
+        //  CLASSIFICA GIOCATORI / MARCATORI
+        //  → Aggiungi/modifica giocatori qui.
+        //  → team: id squadra (1-4, corrisponde all'array teams)
+        //  → goals, assists, yellowCards, redCards: numeri interi
+        //  → Ordina pure come vuoi, il render ordina automaticamente per gol
+        // ═══════════════════════════════════════════════════════════════
+        const playerStandings = [
+            // ⚽ COME AGGIORNARE LA CLASSIFICA MARCATORI IN FUTURO:
+            // Aggiungi un nuovo oggetto con le stats del giocatore qui sotto.
+            // "team" corrisponde all'id della squadra impostato sopra: 
+            // 1 (Pomarance FC), 2 (BTD King League), 3 (FC Invictus), 4 (Giaguar King).
+            { name: "Chiti", team: 1, goals: 13, assists: 9, yellowCards: 0, redCards: 0 },
+            { name: "Fignani", team: 1, goals: 10, assists: 7, yellowCards: 0, redCards: 0 },
+            { name: "Dondoli", team: 1, goals: 9, assists: 2, yellowCards: 0, redCards: 0 },
+            { name: "Balia", team: 1, goals: 6, assists: 17, yellowCards: 0, redCards: 0 },
+            { name: "Molinari", team: 4, goals: 6, assists: 2, yellowCards: 0, redCards: 0 },
+            { name: "Lecis", team: 1, goals: 5, assists: 6, yellowCards: 0, redCards: 0 },
+            { name: "Rossi", team: 1, goals: 4, assists: 0, yellowCards: 0, redCards: 0 },
+            { name: "Karasamahan", team: 3, goals: 4, assists: 0, yellowCards: 0, redCards: 0 },
+            { name: "Ceppatelli", team: 4, goals: 4, assists: 2, yellowCards: 0, redCards: 0 },
+            { name: "Taddei", team: 4, goals: 3, assists: 2, yellowCards: 0, redCards: 0 },
+            { name: "Xhani", team: 2, goals: 2, assists: 3, yellowCards: 0, redCards: 0 },
+            { name: "Kurti", team: 3, goals: 2, assists: 2, yellowCards: 0, redCards: 0 },
+            { name: "Xhihiani", team: 4, goals: 1, assists: 2, yellowCards: 0, redCards: 0 },
+            { name: "Meta", team: 2, goals: 1, assists: 0, yellowCards: 0, redCards: 0 },
+            { name: "Buzzichelli", team: 2, goals: 1, assists: 0, yellowCards: 0, redCards: 0 },
+            { name: "Unesti", team: 4, goals: 1, assists: 0, yellowCards: 0, redCards: 0 },
+            { name: "Castelli", team: 4, goals: 0, assists: 2, yellowCards: 0, redCards: 0 },
+            { name: "G. Caruso", team: 1, goals: 0, assists: 2, yellowCards: 0, redCards: 0 },
+            { name: "Rizzo", team: 4, goals: 0, assists: 2, yellowCards: 0, redCards: 0 },
+            { name: "Caruso m", team: 1, goals: 0, assists: 1, yellowCards: 0, redCards: 0 },
+            { name: "Cibotariu", team: 1, goals: 0, assists: 1, yellowCards: 0, redCards: 0 },
+            { name: "Muzaoui", team: 3, goals: 0, assists: 1, yellowCards: 0, redCards: 0 },
+            { name: "Spinelli", team: 3, goals: 0, assists: 1, yellowCards: 0, redCards: 0 }
+        ];
+
+        // Ritorna il logo da usare (definito nel codice)
+        const getEffectiveLogo = (team) => team.logo || null;
+
+        // ═══════════════════════════════════════════════════════════════
+        //  RENDER SQUADRE
+        // ═══════════════════════════════════════════════════════════════
+        const renderTeams = () => {
+            const container = document.getElementById('teams-container');
+            if (!container) return;
+            container.innerHTML = teams.map(team => {
+                const effectiveLogo = getEffectiveLogo(team);
+                const logoContent = effectiveLogo
+                    ? `<img src="${effectiveLogo}" alt="${team.name}">`
+                    : `<i class="${team.icon}" style="color:${team.color};font-size:2rem;"></i>`;
+                return `
+                <a href="${team.page}" class="team-card" style="--team-color:${team.color}">
+                    <div class="flex items-center gap-5">
+                        <div class="logo-wrap">
+                            <div class="logo-circle" style="border-color:${team.color}" id="logo-circle-${team.id}">
+                                ${logoContent}
+                            </div>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="team-name text-2xl md:text-3xl font-display font-bold text-avioLight transition-colors truncate tracking-wide">${team.name}</h3>
+                        </div>
+                        <div class="team-arrow text-avio/40 flex-shrink-0">
+                            <i class="fas fa-chevron-right text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-avio/10 flex items-center justify-between">
+                        <div class="flex gap-1">
+                            <div class="h-1 w-8 rounded-full" style="background:${team.color}"></div>
+                            <div class="h-1 w-4 rounded-full opacity-40" style="background:${team.color}"></div>
+                            <div class="h-1 w-2 rounded-full opacity-20" style="background:${team.color}"></div>
+                        </div>
+                        <span class="text-xs text-avio/50">Vedi profilo →</span>
+                    </div>
+                </a>`;
+            }).join('');
+        };
+
+        // ═══════════════════════════════════════════════════════════════
+        //  RENDER CALENDARIO
+        //  Mostra risultato se homeScore e awayScore sono numeri,
+        //  altrimenti mostra "Da giocare"
+        // ═══════════════════════════════════════════════════════════════
+        const renderCalendar = () => {
+            const container = document.getElementById('calendar-container');
+            if (!container) return;
+            let html = '';
+            schedule.forEach((giornata) => {
+                html += `
+                <div class="mb-8">
+                    <h3 class="text-2xl font-bold text-topaz mb-4 font-display flex items-center gap-3">
+                        ${giornata.day}
+                        <span class="text-sm font-sans font-normal text-avio bg-night px-3 py-1 rounded-full border border-avio/20">${giornata.type}</span>
+                    </h3>
+                    <div class="space-y-4">`;
+                giornata.matches.forEach((match) => {
+                    const hasResult = match.homeScore !== null && match.awayScore !== null;
+                    const resultBadge = hasResult
+                        ? `<div class="px-4 py-2 bg-topaz/10 border border-topaz/30 rounded-lg text-center min-w-[90px]">
+                               <span class="text-avioLight font-black text-xl">${match.homeScore} <span class="text-topaz">-</span> ${match.awayScore}</span>
+                           </div>`
+                        : `<div class="px-3 py-1 bg-night text-avio rounded border border-avio/20 text-xs whitespace-nowrap">Da giocare</div>`;
+                    html += `
+                    <div class="match-card rounded-lg p-4 md:p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+                        <div class="flex items-center gap-4 flex-1 w-full">
+                            <div class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-night flex items-center justify-center text-topaz flex-shrink-0">
+                                <i class="fas fa-futbol"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h4 class="text-base md:text-lg font-bold text-avioLight truncate">
+                                    ${match.home} <span class="text-topaz mx-1">vs</span> ${match.away}
+                                </h4>
+                                <p class="text-xs md:text-sm text-avio"><i class="far fa-clock mr-2"></i>${match.date}</p>
+                            </div>
+                        </div>
+                        ${resultBadge}
+                    </div>`;
+                });
+                html += `</div></div>`;
+            });
+            container.innerHTML = html;
+        };
+
+        // ═══════════════════════════════════════════════════════════════
+        //  CALCOLO CLASSIFICA SQUADRE dai risultati del calendario
+        // ═══════════════════════════════════════════════════════════════
+        const computeStandings = () => {
+            // Inizializza tutti a 0
+            const map = {};
+            teams.forEach(t => {
+                map[t.name] = { ...t, points: 0, played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0 };
+            });
+
+            // Scorre il calendario e calcola
+            schedule.forEach(giornata => {
+                giornata.matches.forEach(match => {
+                    if (match.homeScore === null || match.awayScore === null) return;
+                    const h = match.homeScore;
+                    const a = match.awayScore;
+
+                    // Cerca la squadra per nome (insensibile a case)
+                    const homeTeam = Object.values(map).find(t => t.name.toLowerCase() === match.home.toLowerCase());
+                    const awayTeam = Object.values(map).find(t => t.name.toLowerCase() === match.away.toLowerCase());
+
+                    if (homeTeam) {
+                        homeTeam.played++;
+                        homeTeam.gf += h;
+                        homeTeam.ga += a;
+                        if (h > a) { homeTeam.won++; homeTeam.points += 3; }
+                        else if (h === a) { homeTeam.drawn++; homeTeam.points += 1; }
+                        else { homeTeam.lost++; }
+                    }
+                    if (awayTeam) {
+                        awayTeam.played++;
+                        awayTeam.gf += a;
+                        awayTeam.ga += h;
+                        if (a > h) { awayTeam.won++; awayTeam.points += 3; }
+                        else if (a === h) { awayTeam.drawn++; awayTeam.points += 1; }
+                        else { awayTeam.lost++; }
+                    }
+                });
+            });
+
+            return Object.values(map).sort((a, b) => {
+                if (b.points !== a.points) return b.points - a.points;
+                return (b.gf - b.ga) - (a.gf - a.ga);
+            });
+        };
+
+        // ═══════════════════════════════════════════════════════════════
+        //  RENDER CLASSIFICA SQUADRE
+        // ═══════════════════════════════════════════════════════════════
+        const renderStandings = () => {
+            const tbody = document.getElementById('standings-body');
+            if (!tbody) return;
+            const sorted = computeStandings();
+            tbody.innerHTML = sorted.map((team, idx) => {
+                const effectiveLogo = getEffectiveLogo(team);
+                const logoHtml = effectiveLogo
+                    ? `<img src="${effectiveLogo}" alt="${team.name}">`
+                    : `<i class="${team.icon} text-xs" style="color:${team.color}"></i>`;
+                return `
+                <tr class="hover:bg-avio/5 transition-colors ${idx === 0 ? 'bg-topaz/5' : ''}">
+                    <td class="px-4 py-4">
+                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full ${idx < 1 ? 'bg-topaz text-night font-bold' : 'bg-nightLight text-avio'} text-sm">
+                            ${idx + 1}
+                        </span>
+                    </td>
+                    <td class="px-4 py-4 font-semibold text-avioLight">
+                        <div class="flex items-center gap-3 min-w-[140px]">
+                            <div class="standing-logo">${logoHtml}</div>
+                            <span class="truncate">${team.name}</span>
+                        </div>
+                    </td>
+                    <td class="px-4 py-4 text-center font-bold text-topaz text-lg">${team.points}</td>
+                    <td class="px-4 py-4 text-center text-avio text-sm">${team.played}</td>
+                    <td class="px-4 py-4 text-center text-avio text-sm">${team.won}</td>
+                    <td class="px-4 py-4 text-center text-avio text-sm">${team.drawn}</td>
+                    <td class="px-4 py-4 text-center text-avio text-sm">${team.lost}</td>
+                    <td class="px-4 py-4 text-center text-avio text-sm">${team.gf}</td>
+                    <td class="px-4 py-4 text-center text-avio text-sm">${team.ga}</td>
+                    <td class="px-4 py-4 text-center font-semibold text-sm ${team.gf - team.ga > 0 ? 'text-green-400' : team.gf - team.ga < 0 ? 'text-red-400' : 'text-avio'}">
+                        ${team.gf - team.ga > 0 ? '+' : ''}${team.gf - team.ga}
+                    </td>
+                </tr>`;
+            }).join('');
+        };
+
+        // ═══════════════════════════════════════════════════════════════
+        //  RENDER CLASSIFICA GIOCATORI
+        // ═══════════════════════════════════════════════════════════════
+        const renderPlayerStandings = () => {
+            const tbody = document.getElementById('players-body');
+            if (!tbody) return;
+
+            if (playerStandings.length === 0) {
+                tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="px-4 py-10 text-center text-avio/50 text-sm">
+                        <i class="fas fa-futbol mr-2 opacity-30"></i>
+                        
+                    </td>
+                </tr>`;
+                return;
+            }
+
+            const sorted = [...playerStandings].sort((a, b) => {
+                if (b.goals !== a.goals) return b.goals - a.goals;
+                return b.assists - a.assists;
+            });
+
+            tbody.innerHTML = sorted.map((player, idx) => {
+                const team = teams.find(t => t.id === player.team);
+                const effectiveLogo = team ? getEffectiveLogo(team) : null;
+                const logoHtml = effectiveLogo
+                    ? `<img src="${effectiveLogo}" alt="${team.name}">`
+                    : team ? `<i class="${team.icon} text-xs" style="color:${team.color}"></i>` : '';
+                return `
+                <tr class="hover:bg-avio/5 transition-colors ${idx === 0 && player.goals > 0 ? 'bg-topaz/5' : ''}">
+                    <td class="px-4 py-4">
+                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full ${idx === 0 && player.goals > 0 ? 'bg-topaz text-night font-bold' : 'bg-nightLight text-avio'} text-sm">
+                            ${idx + 1}
+                        </span>
+                    </td>
+                    <td class="px-4 py-4 font-semibold text-avioLight">${player.name}</td>
+                    <td class="px-4 py-4">
+                        <div class="flex items-center gap-2">
+                            <div class="standing-logo">${logoHtml}</div>
+                            <span class="text-avio text-sm truncate">${team ? team.name : '—'}</span>
+                        </div>
+                    </td>
+                    <td class="px-4 py-4 text-center font-bold text-topaz">${player.goals}</td>
+                    <td class="px-4 py-4 text-center text-blue-400">${player.assists}</td>
+                    <td class="px-4 py-4 text-center">
+                        ${player.yellowCards > 0 ? `<span class="inline-flex items-center justify-center w-6 h-6 bg-yellow-400 rounded text-night text-xs font-bold">${player.yellowCards}</span>` : '<span class="text-avio/30">—</span>'}
+                    </td>
+                    <td class="px-4 py-4 text-center">
+                        ${player.redCards > 0 ? `<span class="inline-flex items-center justify-center w-6 h-6 bg-red-500 rounded text-white text-xs font-bold">${player.redCards}</span>` : '<span class="text-avio/30">—</span>'}
+                    </td>
+                </tr>`;
+            }).join('');
+        };
+
+
+        // Mobile menu
+        const initMobileMenu = () => {
+            const btn = document.getElementById('mobile-menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            if (btn && menu) {
+                btn.addEventListener('click', () => menu.classList.toggle('hidden'));
+                menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.add('hidden')));
+            }
+        };
+
+        // Smooth scroll
+        const initSmoothScroll = () => {
+            document.querySelectorAll('a[href^="#"]').forEach(a => {
+                a.addEventListener('click', e => {
+                    const target = document.querySelector(a.getAttribute('href'));
+                    if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+                });
+            });
+        };
+
+
+        // Animations
+        const initAnimations = () => {
+            const obs = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.classList.add('slide-in');
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+            document.querySelectorAll('.card-glass').forEach(el => { el.style.opacity = '0'; obs.observe(el); });
+        };
+
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                renderTeams();
+                renderCalendar();
+                renderStandings();
+                renderPlayerStandings();
+                initMobileMenu();
+                initSmoothScroll();
+                initAnimations();
+
+            } catch (e) { console.error('Init error:', e); }
+        });
+    </script>
+
+</body>
+</html>

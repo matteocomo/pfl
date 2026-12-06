@@ -1,0 +1,51 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function hasFieldRole(role) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/roles/$(request.auth.uid))
+        && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role in [role];
+    }
+
+    function isOrganizerOrOperator() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/roles/$(request.auth.uid))
+        && get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role in ['organizer', 'operator'];
+    }
+
+    function validSeason(season, seasonId) {
+      return season.keys().hasOnly(['season', 'teams', 'players', 'matchdays', 'matches', 'updatedAt'])
+        && season.season is map
+        && season.season.keys().hasOnly(['id', 'name', 'status'])
+        && season.season.id is string
+        && season.season.id == seasonId
+        && season.teams is list
+        && season.teams.size() <= 100
+        && season.players is list
+        && season.players.size() <= 1000
+        && season.matchdays is list
+        && season.matchdays.size() <= 100
+        && season.matches is list
+        && season.matches.size() <= 1000
+        && (!season.keys().hasAny(['updatedAt']) || season.updatedAt is timestamp);
+    }
+
+    match /roles/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /seasons/{seasonId} {
+      allow read: if true;
+      allow create, update: if isOrganizerOrOperator()
+        && seasonId.matches('^pfl-[0-9]{4}$')
+        && validSeason(request.resource.data, seasonId);
+      allow delete: if false;
+    }
+  }
+}
