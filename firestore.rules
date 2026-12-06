@@ -19,7 +19,8 @@ service cloud.firestore {
     }
 
     function validSeason(season, seasonId) {
-      return season.keys().hasOnly(['season', 'teams', 'players', 'matchdays', 'matches', 'updatedAt'])
+      return season.keys().hasOnly(['schemaVersion', 'season', 'teams', 'players', 'matchdays', 'matches', 'updatedAt'])
+        && (!season.keys().hasAny(['schemaVersion']) || season.schemaVersion is int)
         && season.season is map
         && season.season.keys().hasOnly(['id', 'name', 'status'])
         && season.season.id is string
